@@ -208,18 +208,107 @@
 
   /* ---------------------------------------------------------------------
    * Contact form
-   * This is a static site with no backend. Until a form endpoint (e.g.
-   * Formspree / Web3Forms) is wired up, submitting opens a pre-filled
-   * mailto: draft to the practice address as a working fallback.
+   * This is a static site with no backend: submitting opens a pre-filled
+   * mailto: draft to the practice address. The request only arrives once
+   * the visitor sends that e-mail, so the form is NOT cleared and the
+   * visitor gets a clear "please send it now" notice plus fallbacks
+   * (copy the request / copy the address / phone) for when no e-mail
+   * app opens, e.g. on computers that only use webmail.
    * ------------------------------------------------------------------- */
   const form = document.getElementById("contactForm");
   const status = document.getElementById("formStatus");
   const PRACTICE_EMAIL = "info@physiotherapie-ens.de";
+  const PRACTICE_PHONE = "+49 177 2377368";
+  const PRACTICE_PHONE_LINK = "tel:+491772377368";
+
+  // Element with German/English text that follows the language toggle.
+  function bilingual(tag, de, en, className) {
+    const el = document.createElement(tag);
+    el.setAttribute("data-de", de);
+    el.setAttribute("data-en", en);
+    el.textContent = root.lang === "en" ? en : de;
+    if (className) el.className = className;
+    return el;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(helper);
+      }
+    });
+  }
+
+  function copyButton(labelDe, labelEn, getText) {
+    const btn = bilingual("button", labelDe, labelEn, "btn btn-ghost");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      const isEn = root.lang === "en";
+      const original = btn.textContent;
+      copyText(getText())
+        .then(() => { btn.textContent = isEn ? "Copied ✓" : "Kopiert ✓"; })
+        .catch(() => { btn.textContent = isEn ? "Please copy manually" : "Bitte manuell kopieren"; })
+        .finally(() => { setTimeout(() => { btn.textContent = original; }, 2500); });
+    });
+    return btn;
+  }
+
+  function showSendNotice(requestText) {
+    status.replaceChildren();
+
+    status.appendChild(bilingual(
+      "p",
+      "Fast geschafft: Bitte senden Sie die E-Mail jetzt ab.",
+      "Almost done: please send the e-mail now.",
+      "form-status__title"
+    ));
+
+    status.appendChild(bilingual(
+      "p",
+      "Ihr E-Mail-Programm sollte sich mit Ihrer Anfrage geöffnet haben. Erst wenn Sie die E-Mail dort absenden, kommt Ihre Anfrage bei mir an.",
+      "Your e-mail app should have opened with your request. It only reaches me once you send the e-mail there."
+    ));
+
+    const fallback = document.createElement("p");
+    fallback.appendChild(bilingual(
+      "span",
+      `Hat sich nichts geöffnet? Kopieren Sie Ihre Anfrage und senden Sie sie aus Ihrem E-Mail-Postfach (z. B. Gmail, GMX, Web.de) an ${PRACTICE_EMAIL}. Oder rufen Sie mich an:`,
+      `Nothing opened? Copy your request and send it from your e-mail account (e.g. Gmail) to ${PRACTICE_EMAIL}. Or give me a call:`
+    ));
+    fallback.appendChild(document.createTextNode(" "));
+    const phoneLink = document.createElement("a");
+    phoneLink.href = PRACTICE_PHONE_LINK;
+    phoneLink.textContent = PRACTICE_PHONE;
+    fallback.appendChild(phoneLink);
+    status.appendChild(fallback);
+
+    const actions = document.createElement("div");
+    actions.className = "form-status__actions";
+    actions.appendChild(copyButton("Anfrage kopieren", "Copy request", () => requestText));
+    actions.appendChild(copyButton("E-Mail-Adresse kopieren", "Copy e-mail address", () => PRACTICE_EMAIL));
+    status.appendChild(actions);
+
+    status.classList.add("is-visible", "notice");
+  }
 
   if (form) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      status.classList.remove("is-visible", "success", "error");
+      status.classList.remove("is-visible", "success", "error", "notice");
 
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -235,19 +324,19 @@
 
       const isEn = root.lang === "en";
       const subject = isEn ? `Appointment request from ${name}` : `Terminanfrage von ${name}`;
-      const bodyLines = isEn
-        ? [`Name: ${name}`, `E-mail: ${email}`, phone && `Phone: ${phone}`, time && `Preferred time: ${time}`, "", message]
-        : [`Name: ${name}`, `E-Mail: ${email}`, phone && `Telefon: ${phone}`, time && `Bevorzugte Zeit: ${time}`, "", message];
-      const body = bodyLines.filter(Boolean).join("\n");
+      const headerLines = isEn
+        ? [`Name: ${name}`, `E-mail: ${email}`, phone && `Phone: ${phone}`, time && `Preferred time: ${time}`]
+        : [`Name: ${name}`, `E-Mail: ${email}`, phone && `Telefon: ${phone}`, time && `Bevorzugte Zeit: ${time}`];
+      // Blank line between the contact details and the message.
+      const body = [...headerLines.filter(Boolean), "", message].join("\n");
 
       const mailto = `mailto:${PRACTICE_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailto;
+      const requestText = `${isEn ? "Subject" : "Betreff"}: ${subject}\n\n${body}`;
 
-      status.textContent = isEn
-        ? "Your e-mail app should now open with a pre-filled message — please press send there to complete your request."
-        : "Ihr E-Mail-Programm sollte sich nun mit einer vorausgefüllten Nachricht öffnen — bitte dort abschließend senden, um die Anfrage abzuschließen.";
-      status.classList.add("is-visible", "success");
-      form.reset();
+      // Show the notice first, then hand over to the e-mail app.
+      // The form is deliberately not cleared: nothing has been sent yet.
+      showSendNotice(requestText);
+      window.location.href = mailto;
     });
   }
 })();

@@ -917,6 +917,28 @@ summary:focus-visible {
 .form-status.is-visible { display: block; }
 .form-status.success { background: var(--c-primary-tint); color: var(--c-primary); }
 .form-status.error { background: #F7E4DE; color: #8A3B22; }
+.form-status.notice {
+  background: var(--c-cream);
+  border-left: 3px solid var(--c-gold);
+  color: var(--c-primary);
+}
+.form-status p { margin: 0 0 var(--sp-3); }
+.form-status__title { font-weight: 700; }
+.form-status p:last-child { margin-bottom: 0; }
+.form-status a { color: var(--c-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.form-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.form-status__actions .btn { padding: 0.6rem 1.1rem; font-size: 0.85rem; }
+
+.form-howto {
+  font-size: 0.85rem;
+  color: var(--c-ink-soft);
+  margin-bottom: var(--sp-4);
+}
 
 .info-card {
   background: var(--c-primary);

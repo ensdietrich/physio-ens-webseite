@@ -407,9 +407,10 @@
             <label for="fConsent"><span data-de="Ich bin einverstanden, dass meine Angaben, auch zu meiner Gesundheit, zur Bearbeitung meiner Anfrage verarbeitet werden. Die " data-en="I agree that my details, including those about my health, are processed to handle my request. I have read the ">Ich bin einverstanden, dass meine Angaben, auch zu meiner Gesundheit, zur Bearbeitung meiner Anfrage verarbeitet werden. Die </span><a href="datenschutz.html" data-de="Datenschutzerklärung" data-en="privacy policy">Datenschutzerklärung</a><span data-de=" habe ich gelesen." data-en="."> habe ich gelesen.</span><span class="req"> *</span></label>
           </div>
 
-          <button type="submit" class="btn btn-dark" data-de="Anfrage senden" data-en="Send request">Anfrage senden</button>
+          <p class="form-howto" data-de="So geht es: Beim Klick öffnet sich Ihr E-Mail-Programm mit Ihrer fertigen Anfrage. Erst wenn Sie die E-Mail dort absenden, kommt sie bei mir an." data-en="How it works: clicking the button opens your e-mail app with your request already filled in. It only reaches me once you send the e-mail there.">So geht es: Beim Klick öffnet sich Ihr E-Mail-Programm mit Ihrer fertigen Anfrage. Erst wenn Sie die E-Mail dort absenden, kommt sie bei mir an.</p>
+          <button type="submit" class="btn btn-dark" data-de="E-Mail vorbereiten" data-en="Prepare e-mail">E-Mail vorbereiten</button>
           <p class="form-hint" data-de="Bitte denken Sie an Ihre ärztliche Verordnung." data-en="Please remember your doctor's prescription.">Bitte denken Sie an Ihre ärztliche Verordnung.</p>
-          <p class="form-status" id="formStatus" role="status"></p>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         </form>
 
         <aside class="info-card" data-reveal>
